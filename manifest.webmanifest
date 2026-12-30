@@ -1,0 +1,12 @@
+{
+  "name": "Kairo AI",
+  "short_name": "Kairo",
+  "description": "Your personal AI assistant",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10121f",
+  "theme_color": "#111321",
+  "icons": [
+    {"src":"icons/kairo.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

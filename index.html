@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111321">
+  <meta name="description" content="Kairo — your personal AI assistant.">
+  <title>Kairo AI</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/kairo.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--bg:#10121f;--panel:#191d2d;--panel2:#22273a;--purple:#8b7cff;--text:#f5f5fb;--muted:#a5abc1}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#30265f 0,transparent 42%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    .app{max-width:780px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:18px}
+    header{display:flex;align-items:center;gap:12px;padding:8px 2px 18px;border-bottom:1px solid #ffffff13}
+    .logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,#a394ff,#5944bd);display:grid;place-items:center;font-size:25px;font-weight:800;box-shadow:0 8px 30px #7764ff40}
+    h1{font-size:21px;margin:0;letter-spacing:.2px}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .status{margin-left:auto;border:1px solid #8b7cff55;color:#c5bdff;background:#8b7cff12;border-radius:99px;padding:6px 10px;font-size:11px}
+    main{flex:1;display:flex;flex-direction:column;padding:22px 0 14px}
+    .welcome{text-align:center;margin:8vh auto 24px;max-width:460px}.orb{margin:auto auto 18px;width:74px;height:74px;border-radius:25px;display:grid;place-items:center;background:linear-gradient(145deg,#3c347c,#1b1e39);border:1px solid #a394ff55;color:#c9c1ff;font-size:36px}
+    .welcome h2{font-size:25px;margin:0 0 8px}.welcome p{color:var(--muted);line-height:1.55;margin:0}
+    .suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:22px}
+    .suggestions button{background:#1b1e30;border:1px solid #ffffff14;color:#e7e5ff;text-align:left;padding:13px;border-radius:14px;font:inherit;font-size:13px}
+    #messages{display:flex;flex-direction:column;gap:14px;padding:6px 0 18px}
+    .msg{max-width:88%;padding:13px 15px;border-radius:18px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+    .user{align-self:flex-end;background:#5b4cb7;border-bottom-right-radius:5px}
+    .bot{align-self:flex-start;background:var(--panel);border:1px solid #ffffff10;border-bottom-left-radius:5px}
+    .composer{display:flex;gap:8px;padding:8px;background:#1b1e30;border:1px solid #ffffff17;border-radius:20px}
+    textarea{resize:none;flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:10px;font:inherit;max-height:120px}
+    .send{border:0;border-radius:14px;background:var(--purple);color:white;width:46px;font-size:20px;font-weight:700}
+    .note{text-align:center;color:#8188a1;font-size:10px;padding:10px 0 2px}
+    button{cursor:pointer}button:focus-visible,textarea:focus-visible{outline:2px solid #b8adff;outline-offset:3px}
+    @media(max-width:480px){.app{padding:13px}.welcome{margin-top:6vh}.suggestions{grid-template-columns:1fr}.msg{max-width:94%}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">K</div>
+    <div><h1>Kairo</h1><div class="sub">Your personal AI assistant</div></div>
+    <div class="status">DEMO MODE</div>
+  </header>
+  <main>
+    <section class="welcome" id="welcome">
+      <div class="orb">✦</div>
+      <h2>What can I help with?</h2>
+      <p>Welcome to Kairo. This is your first app prototype. The chat screen is ready; the live AI connection will be added in the next step.</p>
+      <div class="suggestions">
+        <button data-prompt="Help me make a study plan">📚 Help me make a study plan</button>
+        <button data-prompt="Explain how AI works simply">🧠 Explain how AI works</button>
+        <button data-prompt="Give me an idea for a game">🎮 Give me a game idea</button>
+        <button data-prompt="Tell me something interesting">✨ Tell me something interesting</button>
+      </div>
+    </section>
+    <section id="messages" aria-live="polite"></section>
+  </main>
+  <form class="composer" id="form">
+    <textarea id="prompt" rows="1" placeholder="Message Kairo…" aria-label="Message Kairo"></textarea>
+    <button class="send" aria-label="Send message" type="submit">↑</button>
+  </form>
+  <div class="note">Kairo prototype · Demo replies only · AI connection not configured yet</div>
+</div>
+<script>
+  const form=document.querySelector('#form'),input=document.querySelector('#prompt'),messages=document.querySelector('#messages'),welcome=document.querySelector('#welcome');
+  function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;messages.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'end'});}
+  function send(text){const q=text.trim();if(!q)return;welcome.hidden=true;add(q,'user');input.value='';setTimeout(()=>add("Thanks for trying Kairo! This prototype has the chat interface, but its real AI brain hasn't been connected yet. In the next step, we'll connect a hosted AI service so Kairo can answer your questions properly.",'bot'),250);}
+  form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+  document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.prompt)));
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
