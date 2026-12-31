@@ -30,6 +30,7 @@
     .send{border:0;border-radius:14px;background:var(--purple);color:white;width:46px;font-size:20px;font-weight:700}
     .note{text-align:center;color:#8188a1;font-size:10px;padding:10px 0 2px}
     button{cursor:pointer}button:focus-visible,textarea:focus-visible{outline:2px solid #b8adff;outline-offset:3px}
+    .send:disabled{opacity:.55;cursor:wait}
     @media(max-width:480px){.app{padding:13px}.welcome{margin-top:6vh}.suggestions{grid-template-columns:1fr}.msg{max-width:94%}}
   </style>
 </head>
@@ -38,13 +39,13 @@
   <header>
     <div class="logo">K</div>
     <div><h1>Kairo</h1><div class="sub">Your personal AI assistant</div></div>
-    <div class="status">DEMO MODE</div>
+    <div class="status" id="status">AI NOT CONNECTED</div>
   </header>
   <main>
     <section class="welcome" id="welcome">
       <div class="orb">✦</div>
       <h2>What can I help with?</h2>
-      <p>Welcome to Kairo. This is your first app prototype. The chat screen is ready; the live AI connection will be added in the next step.</p>
+      <p>Welcome to Kairo. Connect the secure AI backend to start chatting.</p>
       <div class="suggestions">
         <button data-prompt="Help me make a study plan">📚 Help me make a study plan</button>
         <button data-prompt="Explain how AI works simply">🧠 Explain how AI works</button>
@@ -56,14 +57,39 @@
   </main>
   <form class="composer" id="form">
     <textarea id="prompt" rows="1" placeholder="Message Kairo…" aria-label="Message Kairo"></textarea>
-    <button class="send" aria-label="Send message" type="submit">↑</button>
+    <button class="send" id="send" aria-label="Send message" type="submit">↑</button>
   </form>
-  <div class="note">Kairo prototype · Demo replies only · AI connection not configured yet</div>
+  <div class="note" id="note">Kairo AI · Secure connection setup pending</div>
 </div>
 <script>
-  const form=document.querySelector('#form'),input=document.querySelector('#prompt'),messages=document.querySelector('#messages'),welcome=document.querySelector('#welcome');
+  // After deploying your Cloudflare Worker, replace this placeholder with its workers.dev URL.
+  const API_URL = "PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE";
+  const form=document.querySelector('#form'),input=document.querySelector('#prompt');
+  const messages=document.querySelector('#messages'),welcome=document.querySelector('#welcome');
+  const sendButton=document.querySelector('#send'),statusEl=document.querySelector('#status'),note=document.querySelector('#note');
+  const history=[];
   function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;messages.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'end'});}
-  function send(text){const q=text.trim();if(!q)return;welcome.hidden=true;add(q,'user');input.value='';setTimeout(()=>add("Thanks for trying Kairo! This prototype has the chat interface, but its real AI brain hasn't been connected yet. In the next step, we'll connect a hosted AI service so Kairo can answer your questions properly.",'bot'),250);}
+  async function send(text){
+    const q=text.trim(); if(!q || sendButton.disabled)return;
+    if(API_URL==="PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE"){
+      add("Kairo's secure AI connection hasn't been configured yet. Finish the backend setup first.",'bot'); return;
+    }
+    welcome.hidden=true; add(q,'user'); input.value=''; sendButton.disabled=true; sendButton.textContent='…';
+    history.push({role:"user",content:q});
+    try{
+      const response=await fetch(API_URL.replace(/\/$/,'')+'/api/chat',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({messages:history.slice(-12)})
+      });
+      const data=await response.json();
+      if(!response.ok) throw new Error(data.error || 'The AI service returned an error.');
+      const answer=String(data.reply || 'Kairo did not receive a reply.');
+      history.push({role:"assistant",content:answer}); add(answer,'bot');
+      statusEl.textContent='AI CONNECTED'; note.textContent='Kairo AI · Powered by a hosted AI model';
+    }catch(err){
+      history.pop(); add('Sorry, I could not reach Kairo’s AI service. Check the backend setup and try again. ('+err.message+')','bot');
+    }finally{sendButton.disabled=false;sendButton.textContent='↑';}
+  }
   form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
   document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.prompt)));
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
